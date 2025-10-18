@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  ssh-mcp-server:
+    build: .
+    container_name: ssh-mcp-server
+    restart: unless-stopped
+    ports:
+      - "8002:8002"
+    env_file:
+      - .env
+    volumes:
+      # Mount SSH keys if using key-based auth
+      - ${SSH_KEY_PATH:-./keys}:/keys:ro
+    environment:
+      - SSH_HOST=${SSH_HOST}
+      - SSH_PORT=${SSH_PORT:-22}
+      - SSH_USERNAME=${SSH_USERNAME}
+      - SSH_PASSWORD=${SSH_PASSWORD:-}
+      - SSH_KEY_PATH=${SSH_KEY_PATH:-}
+      - SSH_KEY_PASSPHRASE=${SSH_KEY_PASSPHRASE:-}
+      - MCP_HOST=0.0.0.0
+      - MCP_PORT=8002
+      - MAX_OUTPUT_SIZE=${MAX_OUTPUT_SIZE:-10000}
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - mcp-network
+
+networks:
+  mcp-network:
+    driver: bridge
